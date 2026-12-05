@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book World | Sales Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- top bar: logo + page links -->
+<header class="topbar">
+    <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M5 8 Q14 5 20 9 Q26 5 35 8 V32 Q26 29 20 33 Q14 29 5 32 Z" fill="#f4c95d"/>
+            <path d="M20 9 V33" stroke="#1d2b3a" stroke-width="2" fill="none"/>
+        </svg>
+        <div>
+            <strong>Book World</strong>
+            <span>Global Bookstores</span>
+        </div>
+    </div>
+    <nav>
+        <a href="#overview">Overview</a>
+        <a href="#trends">Trends</a>
+        <a href="#branches">Branches</a>
+        <a href="#books">Books</a>
+    </nav>
+    <div class="user">
+        <span class="avatar">SM</span>
+        <div><strong>Sales Manager</strong><small>Head Office</small></div>
+    </div>
+</header>
+
+<main>
+    <section class="intro" id="overview">
+        <div>
+            <p class="eyebrow">Sales and performance dashboard</p>
+            <h1>Book World, 2026</h1>
+            <p>Revenue, costs and targets for our five branches. Use the filters to look at one branch, one category or one quarter.</p>
+        </div>
+    </section>
+
+    <!-- filters (drop-down lists) -->
+    <section class="filters" aria-label="Filters">
+        <label>Branch
+            <select id="branchFilter">
+                <option value="">All branches</option>
+                <option value="1">Cairo</option>
+                <option value="2">Dubai</option>
+                <option value="3">London</option>
+                <option value="4">New York</option>
+                <option value="5">Paris</option>
+            </select>
+        </label>
+        <label>Category
+            <select id="categoryFilter">
+                <option value="">All categories</option>
+                <option value="1">Fiction</option>
+                <option value="2">Non-Fiction</option>
+                <option value="3">Science &amp; Technology</option>
+                <option value="4">Children</option>
+                <option value="5">Academic</option>
+            </select>
+        </label>
+        <label>Period
+            <select id="quarterFilter">
+                <option value="">Full year 2026</option>
+                <option value="1">Q1 (Jan - Mar)</option>
+                <option value="2">Q2 (Apr - Jun)</option>
+                <option value="3">Q3 (Jul - Sep)</option>
+                <option value="4">Q4 (Oct - Dec)</option>
+            </select>
+        </label>
+        <button type="button" id="resetBtn">Reset filters</button>
+        <p id="errorBox" class="error" role="alert" hidden></p>
+    </section>
+
+    <!-- KPI cards: always visible -->
+    <section class="kpis">
+        <div class="kpi"><span>Total Revenue</span><h2 id="kpiRevenue">-</h2></div>
+        <div class="kpi"><span>Total Expenses</span><h2 id="kpiExpenses">-</h2></div>
+        <div class="kpi"><span>Net Profit</span><h2 id="kpiProfit">-</h2></div>
+        <div class="kpi"><span>Profit Margin</span><h2 id="kpiMargin">-</h2></div>
+        <div class="kpi"><span>Books Sold</span><h2 id="kpiUnits">-</h2></div>
+        <div class="kpi"><span>Target Achieved</span><h2 id="kpiTarget">-</h2></div>
+    </section>
+
+    <section class="grid">
+
+        <!-- chart 1: line chart with radio buttons -->
+        <article class="card span-4" id="trends">
+            <div class="card-head">
+                <div>
+                    <h3>Monthly Performance</h3>
+                    <p>How does the selected measure change from month to month?</p>
+                </div>
+                <div class="options" role="radiogroup" aria-label="Measure">
+                    <label><input type="radio" name="metric" value="revenue" checked> Revenue</label>
+                    <label><input type="radio" name="metric" value="profit"> Net profit</label>
+                    <label><input type="radio" name="metric" value="units"> Books sold</label>
+                </div>
+            </div>
+            <div id="monthlyChart" class="chart"></div>
+        </article>
+
+        <!-- chart 2: donut -->
+        <article class="card span-2">
+            <div class="card-head"><div>
+                <h3>Revenue by Category</h3>
+                <p>Which book categories bring the most money?</p>
+            </div></div>
+            <div id="categoryChart" class="chart"></div>
+        </article>
+
+        <!-- chart 3: horizontal bar -->
+        <article class="card span-3" id="branches">
+            <div class="card-head"><div>
+                <h3>Revenue by Branch</h3>
+                <p>Which branches sell the most? The chosen branch is highlighted.</p>
+            </div></div>
+            <div id="branchChart" class="chart"></div>
+        </article>
+
+        <!-- chart 4: clustered columns with check boxes -->
+        <article class="card span-3">
+            <div class="card-head">
+                <div>
+                    <h3>Profit vs Expenses</h3>
+                    <p>Are the branches earning more than they spend?</p>
+                </div>
+                <div class="options">
+                    <label class="profit-key"><input type="checkbox" id="showProfit" checked> Profit</label>
+                    <label class="expense-key"><input type="checkbox" id="showExpenses" checked> Expenses</label>
+                </div>
+            </div>
+            <div id="profitChart" class="chart"></div>
+        </article>
+
+        <!-- chart 5: columns + target line -->
+        <article class="card span-4">
+            <div class="card-head"><div>
+                <h3>Actual Revenue vs Target</h3>
+                <p>In which months did we miss the sales target? Click a legend item to hide it.</p>
+            </div></div>
+            <div id="targetChart" class="chart"></div>
+        </article>
+
+        <!-- chart 6: top books -->
+        <article class="card span-2" id="books">
+            <div class="card-head"><div>
+                <h3>Top 5 Books</h3>
+                <p>Which titles sell the most copies?</p>
+            </div></div>
+            <div id="booksChart" class="chart"></div>
+        </article>
+
+    </section>
+</main>
+
+<footer>
+    Book World | DSAI 203 Final Project, Fall 2026 | Judy Abdo (202505898) and Jana Mohamed (202506423)
+</footer>
+
+<!-- amCharts 5 (loaded from the amCharts CDN, so internet is needed) -->
+<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/percent.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
+</body>
+</html>
